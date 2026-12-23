@@ -3252,7 +3252,7 @@ export function showForgeTools(keys) {
   const h = keys.length > 2 ? 3 : 6;
   forgePage = { id: 'futureforge-local-workspace', title: 'FutureForge', enabled:true, subPage:true,
     widgets: keys.map((type,i)=>({id:'forge-'+type, type, x:(i%2)*w, y:Math.floor(i/2)*h, w,h,
-      options:type==='trackpad'?{control:true}:{} })) };
+      options:{} })) };
   buildLayout();
   openSubPage(forgePage.id);
 }

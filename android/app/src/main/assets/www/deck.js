@@ -1,17 +1,18 @@
 import * as panel from './main.js';
+import {dictationSessions} from './widgets/dictation-session.js';
 import { W } from './registry.js';
 
 // Device-local launcher. Never persist the paired machine's data or execute text as a command.
 const groups = {
  'Remote': 'trackpad hotkeys clipboard app-dock window-layouts desktops system-keys power-controls pcswitch phoneapps',
- 'Studio': 'media-remote media-seek microphone audio-devices soundboard meeting-controls presentation camera dictate',
+ 'Studio': 'obs meeting-timer media-remote media-seek microphone audio-devices soundboard meeting-controls presentation camera dictate',
  'AI & code': 'quotas sessions llama-swap github github-stars workflow-runner dev-servers services docker websites task-runner',
- 'System': 'gpu processes battery chargecare brightness power-plans audio-meter',
+ 'System': 'games gpu processes battery chargecare brightness power-plans audio-meter',
  'Automation': 'shortcuts macro-pad rules focus-profile meeting-profile display-profiles project-launcher',
- 'Home': 'hadash ha-voice mqtt push',
+ 'Home': 'ha hadash ha-voice mqtt push',
  'Today': 'calendar weather forecast mail note checklist pomodoro timer alarm worldclock inbox'
 };
-const labels = {trackpad:'Enable mouse pad',hotkeys:'Keyboard shortcuts',pcswitch:'Switch computer',hadash:'Home Assistant', 'ha-voice':'Home Assistant voice',quotas:'AI usage',sessions:'Coding sessions',github:'GitHub',mqtt:'MQTT',gpu:'GPU',chargecare:'Charging care', 'system-keys':'Lock & display', 'media-seek':'Playback timeline'};
+const labels = {trackpad:'Mouse pad',camera:'Screen & cameras',dictate:'PC keyboard & voice',hotkeys:'Keyboard shortcuts',pcswitch:'Switch computer',hadash:'Home Assistant', 'ha-voice':'Home Assistant voice',quotas:'AI usage',sessions:'Coding sessions',github:'GitHub',mqtt:'MQTT',gpu:'GPU',chargecare:'Charging care', 'system-keys':'Lock & display', 'media-seek':'Playback timeline'};
 const label=k=>labels[k]||k.replace(/-/g,' ').replace(/^./,s=>s.toUpperCase());
 const tools=Object.values(groups).join(' ').split(' ').filter(k=>Object.hasOwn(W,k));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('ffd.'+k))??d}catch{return d}};
@@ -31,9 +32,9 @@ dialog{padding:0;border:none;width:100%;height:100%;max-width:none;max-height:no
 dialog[open]{display:grid;grid-template-rows:auto 1fr auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header,nav,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 header{padding-bottom:10px;border-bottom:1px solid var(--line)}
-header b{font-size:1.14em;letter-spacing:-.7px}
+header b{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.7px}
 svg{width:25px;height:25px;vertical-align:middle;fill:currentColor}
-header svg{color:var(--accent);margin-right:6px}
+header button{font-size:14px;padding:8px;white-space:nowrap}header svg{color:var(--accent);margin-right:6px}
 button,input,select,textarea{color:inherit;background:var(--pad);font:inherit;min-width:0;border:none;border-radius:calc(var(--r)*.65);padding:12px;min-height:48px;cursor:pointer}
 input,select,textarea{width:100%;margin:6px 0 10px;border:1px solid var(--line);cursor:auto}
 textarea{resize:vertical;user-select:text;-webkit-user-select:text}
@@ -80,7 +81,7 @@ output{font-weight:620;font-size:clamp(40px,12vw,92px);letter-spacing:-.065em;li
 <main><section></section></main><nav></nav><div role="status" id="msg"></div></dialog>`;
 const $=s=>root.querySelector(s), modal=$('dialog'), body=$('section');
 host.id='futureforge-deck';
-let screen='Desk',pins=read('pins',['trackpad','clipboard','github','media-remote']).filter(k=>tools.includes(k));
+let screen='Desk',pins=read('pins',['media-remote','clipboard','github','timer']).filter(k=>tools.includes(k));
 let msgTimer,scrollTimer,focusEnd=0,script='',rate=35,devicePower=false;
 function notice(s){$('#msg').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('#msg').textContent='',4200)}
 function button(parent,title,fn,cls=''){
@@ -91,15 +92,118 @@ function grid(parent){const el=document.createElement('div');el.className='tiles
 function show(){if(!modal.open)modal.showModal();render()}
 function close(){modal.close();clearInterval(scrollTimer);panel.closeOverview()}
 $('#launch').onclick=show;$('#exit').onclick=close;
-modal.onclose=()=>clearInterval(scrollTimer);
+modal.onclose=()=>{clearInterval(scrollTimer);finishSpeech()};
 for(const event of ['pointerdown','pointerup','touchstart','touchend','click','keydown','wheel'])host.addEventListener(event,e=>e.stopPropagation());
 function openTools(list){
+ if(panel.online&&list.some(k=>['dictate','camera','trackpad','ha','mqtt','push','hadash'].includes(k)))return notice('Open device-specific controls individually from Tools after desktop setup.');
  if(!list.length||list.some(k=>!tools.includes(k)))return notice('No supported tools found.');
  if(!panel.online && list.some(k=>!['note','checklist','pomodoro','timer','alarm','worldclock'].includes(k)))return notice('Pair a desktop in PC panel first. Local Studio tools work offline.');
  try{panel.showForgeTools(list);close()}catch{notice('This layout could not open. Try the desktop layout editor.')}
 }
-function tile(parent,k){button(parent,label(k),()=>openTools([k]))}
+function tile(parent,k){button(parent,label(k),()=>{
+ const existing=panel.pages.find(p=>p.id!=='futureforge-local-workspace'&&p.widgets?.some(w=>w.type===k));
+ if(existing&&panel.online){panel.openSubPage(existing.id);close();return}
+ if(['dictate','camera','trackpad','ha','mqtt','push','hadash'].includes(k)&&panel.online)return notice('Add and configure '+label(k)+' in the desktop layout editor first.');
+ openTools([k])
+})}
+
+let session=0,voiceTimer;
+function finishSpeech(){
+ clearTimeout(voiceTimer);
+ if(session){dictationSessions.delete(session);panel.bridge?.cancelListening?.(session);session=0}
+ if($('#speak'))$('#speak').textContent='Voice search';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishSpeech()});
+function listen(){
+ if(session)return finishSpeech();
+ if(!panel.bridge?.canListen?.())return notice('Speech recognition needs an Android speech service. Type instead.');
+ session=panel.bridge.listen($('#language').value,false);
+ if(!session)return notice('Check microphone permission, then retry.');
+ $('#speak').textContent='Stop listening';
+ voiceTimer=setTimeout(finishSpeech,30000);
+ dictationSessions.set(session,(event,value)=>{
+  if(event==='final'||event==='partial'){
+   $('input').value=value;$('input').oninput();
+  }
+  if(event==='error'){finishSpeech();notice('Could not recognise speech. Try typing.')}
+  if(event==='final')finishSpeech();
+ });
+}
+const terms={'കാലാവസ്ഥ':'weather','സമയം':'clock','സംഗീതം':'media','ക്യാമറ':'camera','കലണ്ടർ':'calendar','വീട്':'home','ലൈറ്റ്':'home','മൗസ്':'trackpad','കീബോർഡ്':'keyboard','കമ്പ്യൂട്ടർ':'computer','ടൈമർ':'timer','ബാറ്ററി':'battery','നോട്ട്സ്':'note','ശബ്ദം':'audio','പാട്ട്':'media','ഷോപ്പിംഗ്':'checklist','കോഡ്':'code','സ്ക്രീൻ':'camera','screen':'camera','mouse':'trackpad','music':'media','lights':'home'};
+function searchWords(value){
+ const q=value.trim().toLowerCase().replace(/[?.!,]/g,'').replace(/^(please |open |show |my |the )+/,'');
+ const term=q.replace(/ (തുറക്കൂ|കാണിക്കൂ|തുറക്കുക)$/,'');return Object.hasOwn(terms,term)?terms[term]:term;
+}
+function extras(){
+ const g=grid($('#list'));
+ button(g,'My lists',()=>navigate('Lists'));
+ button(g,'Modes',()=>navigate('Modes'));
+ button(g,'App links',()=>navigate('Links'));
+ button(g,'Services',()=>navigate('Services'));
+}
+function localLists(){
+ body.innerHTML='<h2>My lists</h2><select aria-label="List"><option>Tasks</option><option>Shopping</option><option>Shifts</option><option>Notes</option></select><form><input aria-label="New item" placeholder="Add an item" required maxlength="500"><button class="primary">Add item</button></form><div id="items"></div><p>Stored on this phone. Avoid sensitive data.</p>';
+ const key=()=>'list.'+$('select').value;
+ function refresh(){
+ const list=read(key(),[]);$('#items').replaceChildren();
+ list.forEach((item,i)=>{
+ const row=document.createElement('div');row.className='row';row.style.marginTop='10px';
+ button(row,(item.done?'✓ ':'○ ')+item.text,()=>{item.done=!item.done;save(key(),list);refresh()},item.done?'primary':'').style.flex='4';
+ const remove=button(row,'Delete',()=>{if(remove.textContent==='Delete'){remove.textContent='Confirm';return}list.splice(i,1);save(key(),list);refresh()});
+ $('#items').append(row);
+ });}
+ $('select').onchange=refresh;
+ $('form').onsubmit=e=>{e.preventDefault();const text=$('input').value.trim();if(text){save(key(),[...read(key(),[]),{text,done:false}]);$('input').value='';refresh()}};
+ refresh();
+}
+const modes={Work:['calendar','task-runner','mail','pomodoro'],Gaming:['games','gpu','audio-devices','power-plans'],Creator:['obs','hotkeys','media-seek','microphone'],Meeting:['meeting-controls','meeting-timer','microphone','meeting-profile'],Away:['system-keys','power-controls'],Night:['brightness','media-sleep','system-keys'],Developer:['github','docker','websites','sessions']};
+function modeScreen(){
+ title(body,'Workspaces');
+ const gridEl=grid(body);
+ for(const [name,ks] of Object.entries(modes))button(gridEl,name,()=>openTools(ks.filter(k=>tools.includes(k))));
+ title(body,'Desktop routines');
+ const p=document.createElement('p');p.textContent='Configure macros in desktop Deck settings. Select a routine here, then tap its key in the panel to run it.';body.append(p);
+ const actions=grid(body);
+ for(const k of ['macro-pad','shortcuts','rules','display-profiles'])tile(actions,k);
+ title(body,'Available profiles');
+ for(const p of panel.pages.slice(0,panel.mainCount))button(body,p.title||p.id,()=>{panel.openSubPage(p.id);close()});
+}
+function appLinks(){
+ title(body,'Open on this phone');
+ const p=document.createElement('p');p.textContent='Opens an installed app. Deck does not send your screen, script or clipboard.';body.append(p);
+ let apps=[];try{apps=JSON.parse(panel.bridge?.phoneApps?.()||'[]')||[]}catch{}
+ const gridEl=grid(body);
+ for(const name of ['ChatGPT','Claude','Gemini','CapCut','YouTube Studio','Gmail','Calendar','Google Home','Home Assistant','Alexa','Hue','GitHub','SmartThings','Google Maps','Quick Share']){
+ const app=apps.find(a=>a.name?.toLowerCase()===name.toLowerCase());
+ if(app)button(gridEl,name,()=>{if(!panel.bridge.launchApp(app.id))notice('App unavailable.')});
+ }
+ if(!gridEl.children.length)gridEl.textContent='No matching apps reported yet. Check phone app visibility in Android.';
+ button(body,'Refresh apps',render);
+}
+function serviceScreen(){
+ title(body,'Service reports');
+ const p=document.createElement('p');p.textContent='Latest paired desktop webhook values. Configure the optional desktop collector for cloud services.';body.append(p);
+ for(const name of ['YouTube','Vercel','Supabase','SSD','Uptime','Build','Doorbell','Travel','Energy']){
+ const row=document.createElement('p');const item=panel.online?panel.D.push?.['forge-'+name.toLowerCase()]:null;
+ row.textContent=name+' · '+(item?String(item.data?.value??item.data??'—')+' '+(item.data?.sub||''):'No report');body.append(row)
+ }
+ button(body,'Refresh',async()=>{await panel.loadPush();if(screen==='Services')render()});
+ title(body,'Configured extensions');
+ const ext=panel.pages.filter(p=>p.widgets.some(w=>w.type.startsWith('plugin:')));
+ if(!ext.length)body.append('No plugin pages configured.');
+ ext.forEach(p=>button(body,p.title||p.id,()=>{panel.openSubPage(p.id);close()}));
+}
+function addPc(){
+ const g=grid(body);
+ if(panel.bridge?.connectionSettings)button(g,'Pair a computer',()=>{close();panel.bridge.connectionSettings()},'primary');
+ for(const pc of panel.pairedPcs()){
+ if(!pc.active)button(g,'Switch to '+pc.name,()=>panel.switchPc(pc));
+ else if(panel.bridge?.canWake?.())button(g,'Wake '+pc.name,()=>{notice(panel.bridge.wakePc(pc.id)?'Wake request sent':'Wake unavailable')});
+ }
+}
+
 function render(){
+ finishSpeech();
  clearInterval(scrollTimer);$('main').scrollTop=0;body.replaceChildren();$('#msg').textContent='';
  for(const el of $('nav').children)el.setAttribute('aria-current',String(el.textContent===screen));
  if(screen==='Desk'){
@@ -108,20 +212,26 @@ function render(){
  <div class="row"><button id="monitor">Health</button><button id="start">Focus 25m</button></div></div>
  <div><h2>Quick controls</h2><div class="tiles" id="quick"></div><h2>My pages</h2><div class="tiles" id="pages"></div></div></div>`;
  for(const k of pins)tile($('#quick'),k);
- button($('#quick'),'+ Edit pins',()=>navigate('Layout'));
+ button($('#quick'),'+ Edit pins',()=>navigate('Layout'));button($('#quick'),'My lists',()=>navigate('Lists'));
  panel.pages.slice(0,panel.mainCount).forEach((p,i)=>button($('#pages'),p.title||'Page '+(i+1),()=>{panel.goPage(i);close()}));
  button($('#pages'),'All pages',()=>{close();panel.openOverview()});
  $('#monitor').onclick=()=>navigate('Health');
  $('#start').onclick=()=>{focusEnd=focusEnd?0:Date.now()+1500000;tick()};tick();
  }else if(screen==='Tools'){
  body.innerHTML='<input type="search" placeholder="Find a control" aria-label="Search tools"><div id="list"></div>';
- const draw=()=>{const parent=$('#list');parent.replaceChildren();
+ $('input').insertAdjacentHTML('afterend','<div class="row"><select aria-label="Voice language" id="language"><option value="en-GB">English</option><option value="ml-IN">മലയാളം</option></select><button id="speak">Voice search</button></div><small>Uses Android speech recognition. Tap a result to open.</small><div id="more"></div>');
+ $('#speak').onclick=listen;
+ const draw=()=>{const parent=$('#list');parent.replaceChildren();if(!$('input').value)extras();
  for(const [category,keys] of Object.entries(groups)){
- const matches=keys.split(' ').filter(k=>tools.includes(k)&&(category+' '+label(k)+' '+k).toLowerCase().includes($('input').value.toLowerCase()));
+ const matches=keys.split(' ').filter(k=>tools.includes(k)&&(category+' '+label(k)+' '+k).toLowerCase().includes(searchWords($('input').value)));
  if(matches.length){title(parent,category);const g=grid(parent);matches.forEach(k=>tile(g,k))}
  }
  if(!parent.children.length)parent.textContent='No match. Try media, GitHub or calendar.';
  };$('input').oninput=draw;draw();
+ }else if(screen==='Lists'){localLists()
+ }else if(screen==='Modes'){modeScreen()
+ }else if(screen==='Links'){appLinks()
+ }else if(screen==='Services'){serviceScreen()
  }else if(screen==='Studio'){
  body.innerHTML=`<div class="row"><button class="primary" id="take">Take timer & markers</button><button id="edit">Editing keys</button></div>
  <h2>Teleprompter</h2><textarea rows="5" placeholder="Paste your script here" aria-label="Script"></textarea>
@@ -160,7 +270,7 @@ function render(){
  for(const [k,name,def] of [['boot','Open Deck at startup',true],['dock','Show Deck when charging begins in app',false]]){
  const box=document.createElement('button');box.style.cssText='width:100%;margin-bottom:8px;text-align:left';$('#options').append(box);
  const sync=()=>{box.textContent=(read(k,def)?'✓  ':'○  ')+name;box.setAttribute('aria-pressed',String(read(k,def)))};box.onclick=()=>{save(k,!read(k,def));sync()};sync()}
- $('#ov').onclick=()=>{close();panel.openOverview()};
+ addPc();$('#ov').onclick=()=>{close();panel.openOverview()};
  }
 }
 function navigate(s){screen=s;render()}
@@ -177,7 +287,7 @@ function tick(){
  if($('#health'))$('#health').textContent=pc?[(warn?'Temperature warning':'Current readings'),'CPU '+fmt(pc.cpuTemp,'°C'),'GPU '+fmt(pc.gpu?.temp,'°C'),'Download '+fmt(pc.netDownBps/125000,' Mbps'),'Upload '+fmt(pc.netUpBps/125000,' Mbps')].join('  ·  '):'Connect your computer for readings.';
  if(!$('#link'))return;
  $('#link').textContent=panel.online?'● CONNECTED':'○ OFFLINE';
- $('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('#clock').textContent=pc?new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  $('#start').textContent=focusEnd?'Stop '+Math.ceil((focusEnd-Date.now())/60000)+'m':'Focus 25m';
  $('#metric').textContent=pc?'CPU · RECENT SAMPLES':'LOCAL SESSION';
  $('output').textContent=pc?fmt(pc.cpu,'%'):new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});

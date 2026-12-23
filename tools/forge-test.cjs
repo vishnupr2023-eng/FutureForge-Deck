@@ -20,8 +20,11 @@ const assert=require('node:assert/strict');
  await click('Take timer & markers');await p.locator('#run').click();await p.locator('#mark').click();await p.locator('#run').click();
  await p.getByText('Back to panel',{exact:true}).click();await click('Open FutureForge Deck');
  await click('Settings');for(const skin of ['Glass','Minimal','Auto','Neon','Pro']){await click('Forge '+skin);await p.screenshot({path:'screens/'+skin+'.png'})}
- await click('Tools');await h.locator('input').fill('zzzz');assert(await h.getByText(/No match/).count());await h.locator('input').fill('trackpad');await click('Enable mouse pad');
+ await click('Tools');await h.locator('input').fill('zzzz');assert(await h.getByText(/No match/).count());await h.locator('input').fill('trackpad');await click('Mouse pad');
  await h.getByText(/Pair a desktop/).waitFor();
+ await h.locator('input').fill('കാലാവസ്ഥ');assert.equal(await h.getByRole('button',{name:'Weather',exact:true}).count(),1);
+ await h.locator('input').fill('');await click('My lists');await h.locator('input').fill('Test item');await click('Add item');await click('○ Test item');await click('Delete');await click('Confirm');
+ await click('Tools');await click('Modes');await p.screenshot({path:'screens/modes.png'});
  await click('Layout');await click('Clear');await click('Timer');await click('Save pins');await click('Timer');await h.locator('dialog').waitFor({state:'hidden'});
  await p.screenshot({path:'screens/timer.png'});
  console.log('Passed Deck navigation, Studio, offline, layout and widget checks');
