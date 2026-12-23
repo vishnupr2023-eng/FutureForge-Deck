@@ -1,3 +1,13 @@
+# FutureForge Deck
+
+An in-development fork of [PhoneBox](https://github.com/ersinkoc/phonebox). The [original MIT licence](LICENSE) applies. Downloads linked in the upstream guide below are original PhoneBox builds and do not include FutureForge changes.
+
+## FutureForge Studio
+
+In a build from this branch, long-press an empty area of the panel or press **O** in the browser, then choose **FutureForge Studio**. Use the checklist before recording, start the timer alongside your recorder and press **Mark** at each edit point. Pause before resetting and confirm with **Clear all?**. The timer keeps running when you return to the panel. Reloading clears the session. Studio does not capture audio or video.
+
+## Upstream PhoneBox guide
+
 <p align="center"><img src="agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
 
 <h1 align="center">PhoneBox</h1>
