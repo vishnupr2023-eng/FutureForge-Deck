@@ -1,0 +1,344 @@
+{
+  "phonebox": "pages",
+  "version": 1,
+  "pages": [
+    {
+      "title": "Work",
+      "id": "forge-work",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-work-0",
+          "type": "calendar",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-work-1",
+          "type": "pomodoro",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-work-2",
+          "type": "mail",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-work-3",
+          "type": "task-runner",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Gaming",
+      "id": "forge-gaming",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-gaming-0",
+          "type": "gpu",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-gaming-1",
+          "type": "games",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-gaming-2",
+          "type": "audio-devices",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-gaming-3",
+          "type": "power-plans",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Creator",
+      "id": "forge-creator",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-creator-0",
+          "type": "obs",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-creator-1",
+          "type": "hotkeys",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-creator-2",
+          "type": "media-seek",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-creator-3",
+          "type": "microphone",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Meeting",
+      "id": "forge-meeting",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-meeting-0",
+          "type": "meeting-controls",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-meeting-1",
+          "type": "meeting-timer",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-meeting-2",
+          "type": "microphone",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-meeting-3",
+          "type": "meeting-profile",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Away",
+      "id": "forge-away",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-away-0",
+          "type": "system-keys",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {}
+        },
+        {
+          "id": "forge-away-1",
+          "type": "power-controls",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Night",
+      "id": "forge-night",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-night-0",
+          "type": "brightness",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-night-1",
+          "type": "media-sleep",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-night-2",
+          "type": "clock",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-night-3",
+          "type": "system-keys",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Developer",
+      "id": "forge-developer",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-developer-0",
+          "type": "github",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-developer-1",
+          "type": "docker",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-developer-2",
+          "type": "websites",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forge-developer-3",
+          "type": "sessions",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {}
+        }
+      ]
+    },
+    {
+      "title": "Reports",
+      "id": "forge-reports",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "forge-reports-0",
+          "type": "push",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "key": "forge-youtube",
+            "title": "YOUTUBE"
+          }
+        },
+        {
+          "id": "forge-reports-1",
+          "type": "push",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "key": "forge-vercel",
+            "title": "VERCEL"
+          }
+        },
+        {
+          "id": "forge-reports-2",
+          "type": "push",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "key": "forge-supabase",
+            "title": "SUPABASE"
+          }
+        },
+        {
+          "id": "forge-reports-3",
+          "type": "push",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "key": "forge-uptime",
+            "title": "UPTIME"
+          }
+        }
+      ]
+    }
+  ]
+}

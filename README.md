@@ -2,6 +2,12 @@
 
 An in-development fork of [PhoneBox](https://github.com/ersinkoc/phonebox). The [original MIT licence](LICENSE) applies. Downloads linked in the upstream guide below are original PhoneBox builds and do not include FutureForge changes.
 
+## Samsung test edition
+
+[Setup and limitations](futureforge/README.md) · [Samsung APK builds](https://github.com/vishnupr2023-eng/FutureForge-Deck/actions/workflows/futureforge.yml) · [Eight importable workspaces](futureforge/Workspaces.json)
+
+Use Settings → Pair a computer to connect over Wi-Fi. Open Tools for voice search, modes, lists and reports. The [optional PC utilities](futureforge) add provider-assisted layout generation and cloud service reports. Credentials stay on your PC.
+
 ## FutureForge Studio
 
 In a build from this branch, long-press an empty area of the panel or press **O** in the browser, then choose **FutureForge Studio**. Use the checklist before recording, start the timer alongside your recorder and press **Mark** at each edit point. Pause before resetting and confirm with **Clear all?**. The timer keeps running when you return to the panel. Reloading clears the session. Studio does not capture audio or video.
