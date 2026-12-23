@@ -3244,11 +3244,24 @@ function pageLayout(page, viewport, designed) {
   return { cols: viewport.cols, rows: packed.rows, at: (w) => packed.pos.get(w) };
 }
 
+// Temporary local workspace. Never write a temporary page back to desktop settings.
+let forgePage = null;
+export function showForgeTools(keys) {
+  if (!keys.length || keys.length > 4 || keys.some(k => !Object.hasOwn(W,k))) throw Error('Invalid tool selection');
+  const w = keys.length === 1 ? 12 : 6;
+  const h = keys.length > 2 ? 3 : 6;
+  forgePage = { id: 'futureforge-local-workspace', title: 'FutureForge', enabled:true, subPage:true,
+    widgets: keys.map((type,i)=>({id:'forge-'+type, type, x:(i%2)*w, y:Math.floor(i/2)*h, w,h,
+      options:type==='trackpad'?{control:true}:{} })) };
+  buildLayout();
+  openSubPage(forgePage.id);
+}
 export function buildLayout() {
   const theme = applyTheme();
   const enabled = (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
   const ordered = orderPages(enabled.length ? enabled : FALLBACK_PAGES);
   const next = ordered.pages;
+  if (forgePage && !next.some(p=>p.id===forgePage.id)) next.push(forgePage);
   const viewport = gridForViewport(window.innerWidth, window.innerHeight, gridOptions());
   const portrait = viewport.portrait;
   const designed = designGrid(window.innerWidth, window.innerHeight, gridOptions());

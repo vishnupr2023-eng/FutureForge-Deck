@@ -35,3 +35,20 @@ jobs:
             android/FutureForge-Deck.apk
             android/SHA256SUMS
           if-no-files-found: error
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir screens
+          npm install --prefix /tmp/fftest --ignore-scripts playwright-core@1.51.1
+          python3 -m http.server 8989 --bind 127.0.0.1 --directory android/app/src/main/assets/www >/tmp/ff-http.log 2>&1 &
+          NODE_PATH=/tmp/fftest/node_modules node tools/forge-test.cjs
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: panel-screens
+          path: screens
